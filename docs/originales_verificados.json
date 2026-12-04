@@ -1,0 +1,47 @@
+[
+  {
+    "file": "fpga/vitis/src/control_fugas.c",
+    "unchanged": true,
+    "sha256": "37b8b7c193021d877b638d5f4b3eaa9e6f19be0c371771c4eecb1f87f3bd8333"
+  },
+  {
+    "file": "fpga/vitis/src/control_fugas.h",
+    "unchanged": true,
+    "sha256": "1cfbfd4c8ae19bd260e7d584b0429a334844ef1bf871ec102286ed64cc97b67a"
+  },
+  {
+    "file": "fpga/vitis/src/perifericos.c",
+    "unchanged": true,
+    "sha256": "c506852612abf8e3db2f29f124eab9632a3e96770cf826bed9e4b6ee20e62e6b"
+  },
+  {
+    "file": "fpga/vitis/src/perifericos.h",
+    "unchanged": true,
+    "sha256": "ef9674ded4efdc9ab07e44fde4a5fdf9940553091e631cc5701d37aa8de08821"
+  },
+  {
+    "file": "fpga/vitis/src/pantalla.c",
+    "unchanged": false,
+    "sha256": "1b411a301f7b0d1b6818934389ec21fef12d736094fa6060572e9edd8394ccf3"
+  },
+  {
+    "file": "fpga/vitis/src/pantalla.h",
+    "unchanged": false,
+    "sha256": "755c9910d150b7f6978dad40e4b3b501ba54ad9ee0527d731335b21e55254682"
+  },
+  {
+    "file": "fpga/vitis/src/oled.c",
+    "unchanged": false,
+    "sha256": "f132b7137bf7aa8c5f58c38627d82d9fb71aa7c089de3fd52eac1f15f9944bfa"
+  },
+  {
+    "file": "fpga/vitis/src/oled.h",
+    "unchanged": false,
+    "sha256": "4cdb71ed84b8d04b14000b2fbdc7a82845d6081f7b70da982d38dad379e9feab"
+  },
+  {
+    "file": "fpga/src/temporizador_ms.v",
+    "unchanged": true,
+    "sha256": "ccfad63d6551e8d9c65438f8fd71160a2cf70da06670d88016085f3db2e74964"
+  }
+]

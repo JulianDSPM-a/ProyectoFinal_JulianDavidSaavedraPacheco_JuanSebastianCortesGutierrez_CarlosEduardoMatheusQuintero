@@ -1,0 +1,31 @@
+# Credenciales y datos locales
+/web/.vercel/
+/web/.env*
+!/web/.env.example
+/firmware/esp32/config.py
+/firmware/esp32/ca.pem
+/firmware/esp32/events[01].json
+
+# Dependencias y salidas generadas
+/web/node_modules/
+/web/dist/
+/fpga/build/
+/fpga/build_servo/
+__pycache__/
+/tmp/
+/_ide/
+.Xil/
+*.jou
+*.log
+dfx_runtime.txt
+
+# Herramientas de trabajo que dependen de archivos locales
+/Abrir_Vitis.cmd
+/tools/package.ps1
+/tools/verify_originals.py
+
+# Paquetes locales y copias de los documentos publicados en docs/
+/entrega/*.zip
+/entrega/ARQUITECTURA.md
+/entrega/PUESTA_EN_MARCHA.md
+/entrega/VALIDACION.md

@@ -1,0 +1,17 @@
+# Workspace y archivos generados por Vitis
+/_ide/
+/build/
+/export/
+/logs/
+/.vitisWorkspace.json
+/src/.cache/
+/src/.compile_commands
+/src/compile_commands.json
+/src/.clangd
+/src/app.yaml
+/src/README.txt
+*.o
+*.d
+*.lock
+*.bin
+*.pdi
