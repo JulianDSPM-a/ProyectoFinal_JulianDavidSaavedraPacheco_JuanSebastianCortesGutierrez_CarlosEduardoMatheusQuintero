@@ -29,3 +29,14 @@ dfx_runtime.txt
 /entrega/ARQUITECTURA.md
 /entrega/PUESTA_EN_MARCHA.md
 /entrega/VALIDACION.md
+
+# Material de la versión completa, conservado en el historial de Git
+/firmware/
+/web/
+/tests/
+/tools/
+/docs/ARQUITECTURA.md
+/docs/VALIDACION.md
+/docs/originales_verificados.json
+/fpga/scripts/simulate.tcl
+/evidencias/vivado/*/*.rpt

@@ -13,6 +13,8 @@ Proyecto final de Electrónica Digital II · Universidad Nacional de Colombia, s
 - [Video de funcionamiento y foto del montaje · pendientes de incorporar](evidencias/video/README.md)
 - [Guía de evaluación del proyecto final](https://github.com/jovelasquezs/2026-2_Lab_Electronica_Digital_2_G3yG4/tree/main/labs/proyecto_final)
 
+**Para ejecutar en la Zybo Z7-10**, empieza por la [guía de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md). Puedes cargar los archivos de `entrega/` directamente o reconstruirlos desde `fpga/`. El control local en la Zybo funciona con la ESP32 desconectada.
+
 Un integrante realiza la entrega del grupo en el espacio del curso con el enlace al repositorio, la presentación, el video y los tres nombres completos.
 
 ## 1. Descripción y objetivos
@@ -129,9 +131,9 @@ Cuando se detecta gas sin presencia reciente, el PS pasa a corte en la misma vue
 
 El [observador de eventos en C](fpga/vitis/src/notificaciones.c) registra inicio, corte, urgencia, gas despejado, rearme y cancelación. La urgencia se encola una vez por episodio y llega al responsable y los contactos de apoyo. Los cinco eventos restantes se dirigen al responsable. Separar el observador de la FSM permite que la placa siga controlando sus salidas durante una desconexión de la ESP32 o Internet.
 
-La [capa I²C](fpga/vitis/src/gas_i2c.c) entrega una trama de aplicación de 20 bytes con CRC16 dentro de una respuesta de 32 bytes. La ESP32 lee dos bloques de 16 bytes de la misma captura para ajustarse a la FIFO del controlador. La sesión identifica el arranque de la Zybo y, combinada con la secuencia, identifica cada evento. La ESP32 verifica ambos CRC y persiste el evento en flash antes de enviar el ACK que permite retirarlo de la cola de la Zybo. Luego lo transmite por HTTPS con validación TLS y reintentos de 2 a 60 s. [Firmware MicroPython](firmware/esp32) · [Protocolo, campos de trama y política de reintentos](docs/ARQUITECTURA.md)
+La [capa I²C](fpga/vitis/src/gas_i2c.c) entrega una trama de aplicación de 20 bytes con CRC16 dentro de una respuesta de 32 bytes. La ESP32 lee dos bloques de 16 bytes de la misma captura para ajustarse a la FIFO del controlador. La sesión identifica el arranque de la Zybo y, combinada con la secuencia, identifica cada evento. La ESP32 verifica ambos CRC y persiste el evento en flash antes de enviar el ACK que permite retirarlo de la cola de la Zybo. Luego lo transmite por HTTPS con validación TLS y reintentos de 2 a 60 s. [Firmware MicroPython](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/firmware/esp32) · [Protocolo, campos de trama y política de reintentos](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/docs/ARQUITECTURA.md)
 
-La API Node.js valida la solicitud, guarda la telemetría y el historial en Redis y registra la aceptación de cada aviso por destinatario para evitar reenvíos en condiciones normales. Un *service worker* muestra el aviso en navegadores suscritos que concedieron permiso. El monitor React muestra el nivel relativo, estado del detector, orden de válvula y eventos. El modo **DEMO** usa escenarios de ejemplo. El modo **EN VIVO** requiere una clave de acceso del rol correspondiente y telemetría reciente. [Monitor GasGuard](https://gasguard-xi.vercel.app/) · [API](web/server/app.js) · [Service worker](web/public/sw.js)
+La API Node.js valida la solicitud, guarda la telemetría y el historial en Redis y registra la aceptación de cada aviso por destinatario para evitar reenvíos en condiciones normales. Un *service worker* muestra el aviso en navegadores suscritos que concedieron permiso. El monitor React muestra el nivel relativo, estado del detector, orden de válvula y eventos. El modo **DEMO** usa escenarios de ejemplo. El modo **EN VIVO** requiere una clave de acceso del rol correspondiente y telemetría reciente. [Monitor GasGuard](https://gasguard-xi.vercel.app/) · [Código del monitor y la API](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/web)
 
 ## 4. Resultados y validación
 
@@ -146,14 +148,14 @@ La API Node.js valida la solicitud, guarda la telemetría y el historial en Redi
 | LUT de la PL | 1.061 / 17.600 | 1.095 / 17.600 |
 | Registros de la PL | 1.532 / 35.200 | 1.554 / 35.200 |
 
-Ambas variantes cumplieron las restricciones temporales declaradas tras el enrutado y conservaron la advertencia `RTSTAT-10` por redes sin cargas enrutables de SmartConnect. Persisten advertencias de retardos de E/S externa y de *skew* DDR. El WNS de +12,1 ns de la presentación corresponde al redondeo del informe de mando digital. [Reportes de Vivado](evidencias/vivado)
+Ambas variantes cumplieron las restricciones temporales declaradas tras el enrutado y conservaron la advertencia `RTSTAT-10` por redes sin cargas enrutables de SmartConnect. Persisten advertencias de retardos de E/S externa y de *skew* DDR. El WNS de +12,1 ns de la presentación corresponde al redondeo del informe de mando digital. [Reportes de Vivado](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/evidencias/vivado)
 
 | Nivel | Resultado y alcance | Evidencia |
 | --- | --- | --- |
-| Simulación RTL | El temporizador incrementa en milisegundos y se reinicia. El PWM del servo cumple 50 Hz, 1,0/2,0 ms, conmutación entre tramas y salida PWM baja en reset. | [Bancos de prueba](tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
-| Lógica en C | Cubrió cierre sin presencia, espera con PIR, corte temporizado, cancelación, persistencia para urgencia, rearme, ACK y recuperación de OLED con fallos simulados. | [Pruebas en C](tests) · [Validación](docs/VALIDACION.md) |
-| Firmware ESP32 | Seis pruebas aprobadas de trama y CRC, sesiones, capacidad y recuperación de la cola, y persistencia antes del ACK. | [Prueba automatizada](tests/test_firmware.py) |
-| Monitor y API | Ocho pruebas aprobadas de autorización, destinatarios, reintentos, telemetría y comportamiento del monitor en DOM simulado. Compilación de producción correcta. | [Pruebas web](web/tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
+| Simulación RTL | El temporizador incrementa en milisegundos y se reinicia. El PWM del servo cumple 50 Hz, 1,0/2,0 ms, conmutación entre tramas y salida PWM baja en reset. | [Bancos de prueba](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
+| Lógica en C | Cubrió cierre sin presencia, espera con PIR, corte temporizado, cancelación, persistencia para urgencia, rearme, ACK y recuperación de OLED con fallos simulados. | [Validación detallada](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/docs/VALIDACION.md) |
+| Firmware ESP32 | Seis pruebas aprobadas de trama y CRC, sesiones, capacidad y recuperación de la cola, y persistencia antes del ACK. | [Prueba automatizada](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/tests/test_firmware.py) |
+| Monitor y API | Ocho pruebas aprobadas de autorización, destinatarios, reintentos, telemetría y comportamiento del monitor en DOM simulado. Compilación de producción correcta. | [Pruebas web](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/web/tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
 | Aplicación remota | El 3 de diciembre, la configuración pública de producción respondió `configured: true` y anunció clave VAPID pública. La recepción de avisos del montaje se revisará con el video. | [Configuración pública](https://gasguard-xi.vercel.app/api/config) |
 
 ### 4.2. Pruebas de banco y evidencia de la demostración
@@ -180,18 +182,17 @@ La diapositiva 31 resume los escenarios reportados durante la exposición. La de
 
 ## 5. Reproducción y archivos de entrega
 
-1. **Vivado.** Reconstruir el diseño con [build.tcl](fpga/scripts/build.tcl) o importar el XSA de la variante escogida. Usar el bitstream de mando digital con el driver de la electroválvula o el de PWM con el servo.
-2. **Vitis.** Crear la plataforma `standalone` para `ps7_cortexa9_0` con el XSA, importar [las fuentes C y configuración](fpga/vitis/src) y compilar. Programar la PL con el bitstream de la variante, inicializar el PS con su XSA y ejecutar el ELF. Revisar la UART a 115200 baudios.
-3. **ESP32.** Cargar el [firmware MicroPython](firmware/esp32) y la configuración local mediante la [plantilla](firmware/esp32/config.example.py). Comprobar I²C y después Wi-Fi, NTP y TLS. La puesta en marcha indica cómo preparar el certificado y las credenciales locales.
-4. **Web.** Desde `web/`, ejecutar `npm ci`, `npm test` y `npm run build`. Para la demostración local, iniciar `npm run dev` y abrir `http://127.0.0.1:5173`. El modo conectado usa Redis y las variables del [ejemplo de entorno](web/.env.example). [Guía completa de puesta en marcha](docs/PUESTA_EN_MARCHA.md)
+1. **Vivado.** Reconstruir el diseño con [build.tcl](fpga/scripts/build.tcl) o usar el bitstream suministrado. Seleccionar la variante de mando digital para el driver de la electroválvula o la de PWM para el servo.
+2. **Vitis.** Crear la plataforma `standalone` para `ps7_cortexa9_0` con el XSA de esa variante y compilar las [fuentes C](fpga/vitis/src). Programar la PL, inicializar el PS desde la plataforma y ejecutar el ELF por JTAG. Revisar la UART a 115200 baudios. [Guía de construcción y ejecución](docs/PUESTA_EN_MARCHA.md)
+
+El firmware de la ESP32 y el monitor completo están en el primer commit. Para reproducir la telemetría y los avisos, seguir la guía de esa versión. [Fuentes de la integración completa](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58) · [Guía de ESP32 y web](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/docs/PUESTA_EN_MARCHA.md#4-publicar-la-aplicación-en-vercel)
 
 | Ruta | Contenido |
 | --- | --- |
-| [fpga/src](fpga/src), [fpga/constraints](fpga/constraints) y [fpga/scripts](fpga/scripts) | Block Design, Verilog, restricciones y scripts de construcción y simulación. |
-| [fpga/vitis/src](fpga/vitis/src) | Aplicación Vitis, cabeceras, CMake y script de enlace. |
+| [fpga/src](fpga/src), [fpga/constraints](fpga/constraints) y [fpga/scripts](fpga/scripts) | Block Design, Verilog, restricciones y scripts de construcción. |
+| [fpga/vitis/src](fpga/vitis/src) | Fuentes y cabeceras para la aplicación ARM. Vitis genera la configuración de compilación y enlace desde su plantilla. |
 | [entrega](entrega) | [Bitstream](entrega/detector_notificaciones.bit) y [XSA de mando digital](entrega/detector_notificaciones.xsa), [bitstream](entrega/servo/detector_servo.bit) y [XSA del servo](entrega/servo/detector_servo.xsa), [ELF común](entrega/detector_hibrido.elf), [sumas SHA-256](entrega/SHA256.json) y presentación. |
-| [firmware/esp32](firmware/esp32) y [web](web) | Firmware de comunicación, aplicación web y API. |
-| [evidencias](evidencias) y [tests](tests) | Reportes, extractos de ejecución, espacio para el video y fuentes de prueba. |
+| [evidencias](evidencias) | Diagrama de Vivado, extracto UART, resultados de pruebas y espacio para el video y la foto. |
 
 ## 6. Conclusiones
 

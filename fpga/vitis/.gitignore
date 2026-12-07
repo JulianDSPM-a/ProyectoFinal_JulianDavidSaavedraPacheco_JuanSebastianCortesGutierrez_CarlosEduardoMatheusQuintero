@@ -10,6 +10,10 @@
 /src/.clangd
 /src/app.yaml
 /src/README.txt
+/src/CMakeLists.txt
+/src/Empty_applicationExample.cmake
+/src/UserConfig.cmake
+/src/lscript.ld
 *.o
 *.d
 *.lock
