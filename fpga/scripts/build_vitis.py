@@ -12,10 +12,10 @@ if variant not in {"digital", "servo"}:
 
 if variant == "servo":
     build = fpga / "build_servo"
-    supplied_xsa = delivery / "servo" / "detector_servo.xsa"
+    supplied_xsa = delivery / "servo" / "gasguard.xsa"
 else:
     build = fpga / "build"
-    supplied_xsa = delivery / "detector_notificaciones.xsa"
+    supplied_xsa = delivery / "gasguard_digital.xsa"
 
 generated_xsa = build / supplied_xsa.name
 xsa = generated_xsa if generated_xsa.is_file() else supplied_xsa
@@ -23,8 +23,8 @@ if not xsa.is_file():
     raise FileNotFoundError(f"Hardware export for {variant} not found: {xsa}")
 
 workspace = build / "vitis"
-platform_name = "plataforma_gas"
-application_name = "detector_hibrido"
+platform_name = "gasguard_platform"
+application_name = "gasguard"
 domain = "standalone_ps7_cortexa9_0"
 platform_dir = workspace / platform_name
 application_dir = workspace / application_name

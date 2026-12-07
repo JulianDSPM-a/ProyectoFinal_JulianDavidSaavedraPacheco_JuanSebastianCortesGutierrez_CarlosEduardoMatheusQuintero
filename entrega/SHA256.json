@@ -1,22 +1,22 @@
 [
   {
     "Hash": "42DF6600618302D39218F2D30AE23B598164707487743B72BA0B0E0B6E820FF8",
-    "Path": "entrega/detector_notificaciones.bit"
+    "Path": "entrega/gasguard_digital.bit"
   },
   {
     "Hash": "A6778D2FF788C5F43F8477364150F1508E57A5ECAFFD73D5B7E5B79343D49CBD",
-    "Path": "entrega/detector_notificaciones.xsa"
+    "Path": "entrega/gasguard_digital.xsa"
   },
   {
     "Hash": "6A3B1CCD22C2AB5A2B8A8053FD78AE8D185F27AC7E44177C0CB78D95DEE2360A",
-    "Path": "entrega/detector_hibrido.elf"
+    "Path": "entrega/gasguard.elf"
   },
   {
     "Hash": "542B4305C27A8FA83D5D340A203660495EDB3AA570FC7D1A9E5AD621290DF705",
-    "Path": "entrega/servo/detector_servo.bit"
+    "Path": "entrega/servo/gasguard.bit"
   },
   {
     "Hash": "2587C12961EBDFBDD6559076846B8567C92CCB1B14AA34182EF2C00D5F03EF74",
-    "Path": "entrega/servo/detector_servo.xsa"
+    "Path": "entrega/servo/gasguard.xsa"
   }
 ]

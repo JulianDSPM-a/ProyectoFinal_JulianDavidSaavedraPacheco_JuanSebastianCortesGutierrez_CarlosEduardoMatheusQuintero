@@ -10,11 +10,11 @@ Proyecto final de Electrónica Digital II · Universidad Nacional de Colombia, s
 
 - [Repositorio del proyecto final en GitHub](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero)
 - [Presentación utilizada en la sustentación (PDF, 33 diapositivas)](entrega/presentacion-gasguard.pdf)
-- [Video de funcionamiento y foto del montaje · pendientes de incorporar](evidencias/video/README.md)
+- [Video de funcionamiento de GasGuard (MP4, 14 min 23 s)](evidencias/video/gasguard-demostracion.mp4)
 - [Guía de evaluación del proyecto final](https://github.com/jovelasquezs/2026-2_Lab_Electronica_Digital_2_G3yG4/tree/main/labs/proyecto_final)
 
 <<<<<<< HEAD
-**Para ejecutar en la Zybo Z7-10**, empieza por la [guía de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md). Puedes cargar los archivos de `entrega/` directamente o reconstruirlos desde `fpga/`. El control local en la Zybo funciona con la ESP32 desconectada.
+**Para ejecutar en la Zybo Z7-10**, abre [gasguard.xpr](fpga/vivado/gasguard.xpr) en Vivado 2025.2 y sigue la [guía de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md). Puedes cargar los archivos de `entrega/` directamente o reconstruirlos desde `fpga/`. El control local en la Zybo funciona con la ESP32 desconectada.
 
 Un integrante realiza la entrega del grupo en el espacio del curso con el enlace al repositorio, la presentación, el video y los tres nombres completos.
 
@@ -74,7 +74,7 @@ El mínimo de la guía lo cumplen el **MQ-2 y el PIR** como entradas, y el **buz
 
 ### 3.1. Vivado y comunicación entre hardware y software
 
-El diseño de bloques `Sistema_gas` conecta el puerto maestro `M_AXI_GP0` del Zynq a los periféricos mediante SmartConnect. `FCLK_CLK0` distribuye 50 MHz a la PL y a los bloques AXI. El temporizador divide ese reloj en 50 000 ciclos por milisegundo y entrega un contador de 32 bits al GPIO de tiempo. El módulo PWM de la variante con servo toma el mando de apertura al inicio de cada trama de 20 ms. Sus pulsos son de 1,0 ms para cierre y 2,0 ms para apertura. Muestrear el mando entre tramas evita acortar un pulso que ya empezó. El bit del buzzer pasa directo en ambas variantes. [Diseño de bloques](fpga/src/Sistema_gas.bd) · [Temporizador](fpga/src/temporizador_ms.v) · [PWM del servo](fpga/src/servo_valvula.v)
+El diseño de bloques `Sistema_gas` conecta el puerto maestro `M_AXI_GP0` del Zynq a los periféricos mediante SmartConnect. `FCLK_CLK0` distribuye 50 MHz a la PL y a los bloques AXI. El temporizador divide ese reloj en 50 000 ciclos por milisegundo y entrega un contador de 32 bits al GPIO de tiempo. El módulo PWM de la variante con servo toma el mando de apertura al inicio de cada trama de 20 ms. Sus pulsos son de 1,0 ms para cierre y 2,0 ms para apertura. Muestrear el mando entre tramas evita acortar un pulso que ya empezó. El bit del buzzer pasa directo en ambas variantes. [Diseño de bloques del servo](fpga/vivado/Sistema_gas.bd) · [Temporizador](fpga/src/temporizador_ms.v) · [PWM del servo](fpga/src/servo_valvula.v)
 
 | Periférico | Dirección base | Acceso desde C |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ El diseño de bloques `Sistema_gas` conecta el puerto maestro `M_AXI_GP0` del Zy
 | I²C0 del PS | `0xE0004000` | Escritura en la OLED. |
 | I²C1 del PS | `0xE0005000` | Modo destino mediante el controlador `XIicPs`. EMIO lleva SCL y SDA a los pines de la PL. |
 
-Vivado 2025.2 configura el dispositivo `xc7z010clg400-1`. El [script de construcción](fpga/scripts/build.tcl) completa el diseño, expone I²C1 por EMIO, añade las restricciones, genera el bitstream y exporta el XSA. La opción `--servo` inserta el módulo PWM en el trayecto de la salida JE4. El mapa del XSA se traslada al BSP de Vitis y se consulta mediante las definiciones de `xparameters.h`. [Puesta en marcha de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md#2-vivado-20252)
+Vivado 2025.2 configura el dispositivo `xc7z010clg400-1`. El [script de construcción](fpga/scripts/build.tcl) completa el diseño, expone I²C1 por EMIO, añade las restricciones, genera el bitstream y exporta el XSA. La opción `--servo` usa el mismo diseño de bloques integrado que `gasguard.xpr`, con el módulo PWM en la salida JE4. El mapa del XSA se traslada al BSP de Vitis y se consulta mediante las definiciones de `xparameters.h`. [Puesta en marcha de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md#2-vivado-20252)
 
 ![Diseño de bloques en Vivado de la variante con servo, con el Zynq, SmartConnect, AXI GPIO, XADC, temporizador y puerto I²C1](evidencias/vivado/servo/diagrama-bloques.png)
 
@@ -92,7 +92,7 @@ Vivado 2025.2 configura el dispositivo `xc7z010clg400-1`. El [script de construc
 
 ### 3.2. Aplicación Vitis en el procesador ARM
 
-[Vitis 2025.2](fpga/scripts/build_vitis.py) crea una plataforma con el XSA integrado y el dominio `standalone` sobre `ps7_cortexa9_0`. El [ELF entregado](entrega/detector_hibrido.elf) se ejecuta en el Cortex-A9 0. En cada vuelta, [main.c](fpga/vitis/src/main.c) lee los sensores, el temporizador y BTN4, ejecuta la FSM y aplica el mando al buzzer y la válvula. Luego actualiza los eventos, el enlace ESP32, la UART y la OLED. La espera de 10 ms del bucle regula el sondeo. Los plazos se calculan con la lectura de la PL. Si el reloj se detiene o retrocede, la aplicación ordena el cierre y termina con error.
+[Vitis 2025.2](fpga/scripts/build_vitis.py) crea una plataforma con el XSA integrado y el dominio `standalone` sobre `ps7_cortexa9_0`. El [ELF entregado](entrega/gasguard.elf) se ejecuta en el Cortex-A9 0. En cada vuelta, [main.c](fpga/vitis/src/main.c) lee los sensores, el temporizador y BTN4, ejecuta la FSM y aplica el mando al buzzer y la válvula. Luego actualiza los eventos, el enlace ESP32, la UART y la OLED. La espera de 10 ms del bucle regula el sondeo. Los plazos se calculan con la lectura de la PL. Si el reloj se detiene o retrocede, la aplicación ordena el cierre y termina con error.
 
 La salida digital del MQ-2 gobierna la decisión de alarma. [perifericos.c](fpga/vitis/src/perifericos.c) convierte la muestra analógica a un porcentaje relativo con la referencia experimental de 914 mV en el divisor para una entrada de 5,00 V. Redondea el cociente `100000 × ADC / (4096 × 914)` y limita el resultado a 100. El porcentaje sirve para visualización y telemetría.
 
@@ -155,10 +155,10 @@ Ambas variantes cumplieron las restricciones temporales declaradas tras el enrut
 
 | Nivel | Resultado y alcance | Evidencia |
 | --- | --- | --- |
-| Simulación RTL | El temporizador incrementa en milisegundos y se reinicia. El PWM del servo cumple 50 Hz, 1,0/2,0 ms, conmutación entre tramas y salida PWM baja en reset. | [Bancos de prueba](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
+| Simulación RTL | El temporizador incrementa en milisegundos y se reinicia. El PWM del servo cumple 50 Hz, 1,0/2,0 ms, conmutación entre tramas y salida PWM baja en reset. | [Bancos de prueba](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/tests) · [Registro de verificación](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/evidencias/pruebas-software.txt) |
 | Lógica en C | Cubrió cierre sin presencia, espera con PIR, corte temporizado, cancelación, persistencia para urgencia, rearme, ACK y recuperación de OLED con fallos simulados. | [Validación detallada](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/docs/VALIDACION.md) |
 | Firmware ESP32 | Seis pruebas aprobadas de trama y CRC, sesiones, capacidad y recuperación de la cola, y persistencia antes del ACK. | [Prueba automatizada](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/tests/test_firmware.py) |
-| Monitor y API | Ocho pruebas aprobadas de autorización, destinatarios, reintentos, telemetría y comportamiento del monitor en DOM simulado. Compilación de producción correcta. | [Pruebas web](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/web/tests) · [Registro de verificación](evidencias/pruebas-software.txt) |
+| Monitor y API | Ocho pruebas aprobadas de autorización, destinatarios, reintentos, telemetría y comportamiento del monitor en DOM simulado. Compilación de producción correcta. | [Pruebas web](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58/web/tests) · [Registro de verificación](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/evidencias/pruebas-software.txt) |
 | Aplicación remota | El 3 de diciembre, la configuración pública de producción respondió `configured: true` y anunció clave VAPID pública. La recepción de avisos del montaje se revisará con el video. | [Configuración pública](https://gasguard-xi.vercel.app/api/config) |
 
 ### 4.2. Pruebas de banco y evidencia de la demostración
@@ -172,9 +172,9 @@ Ambas variantes cumplieron las restricciones temporales declaradas tras el enrut
 | Gas despejado y rearme | Se anuncia que el gas se despejó, se conserva el cierre y se rechaza BTN4 mientras haya gas. Con el plazo cumplido y una nueva pulsación, vuelve a vigilancia. | Condiciones de rearme en el código y pruebas en C. El registro UART muestra la transición a aviso de revisión. Secuencia completa por revisar en el video. |
 | I²C y desconexión | La ESP32 lee telemetría válida. El ARM conserva el control si la ESP32 está fuera de servicio. | Registro técnico de 100 consultas consecutivas sin error a 100 kHz. El ensayo de movimiento del servo se hizo con la ESP32 pausada. Queda por registrar la reconexión con eventos en cola. |
 
-El ensayo de UART sirve como evidencia de ejecución de la aplicación C en el Cortex-A9. Registra `DO=1` en la línea de corte porque la detección se inyectó en el depurador durante una iteración y la columna DO conserva la lectura eléctrica. El movimiento del brazo se observó en esa prueba. Los pulsos definitivos se comprobaron después por simulación y queda por documentar el recorrido del brazo con ese ajuste. [Extracto UART](evidencias/banco/uart-zybo-servo.txt) · [Bitstream y ELF](entrega) · [Casos del video](evidencias/video/README.md)
+El ensayo de UART sirve como evidencia de ejecución de la aplicación C en el Cortex-A9. Registra `DO=1` en la línea de corte porque la detección se inyectó en el depurador durante una iteración y la columna DO conserva la lectura eléctrica. El movimiento del brazo se observó en esa prueba. Los pulsos definitivos se comprobaron después por simulación y queda por documentar el recorrido del brazo con ese ajuste. [Extracto UART](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/evidencias/banco/uart-zybo-servo.txt) · [Bitstream y ELF](entrega) · [Casos del video](evidencias/video/README.md)
 
-La diapositiva 31 resume los escenarios reportados durante la exposición. La demostración grabada y la foto del montaje están pendientes de incorporación. El ELF y el registro UART documentan la ejecución de la aplicación en el ARM. [Material de la demostración](evidencias/video/README.md)
+La diapositiva 31 resume los escenarios reportados durante la exposición. La demostración grabada está incluida y la foto del montaje queda pendiente. El ELF y el registro UART documentan la ejecución de la aplicación en el ARM. [Material de la demostración](evidencias/video/README.md)
 
 ### 4.3. Límites
 
@@ -185,23 +185,24 @@ La diapositiva 31 resume los escenarios reportados durante la exposición. La de
 
 ## 5. Reproducción y archivos de entrega
 
-1. **Vivado.** Reconstruir el diseño con [build.tcl](fpga/scripts/build.tcl) o usar el bitstream suministrado. Seleccionar la variante de mando digital para el driver de la electroválvula o la de PWM para el servo.
+1. **Vivado.** Abrir [gasguard.xpr](fpga/vivado/gasguard.xpr) para la variante con servo, reconstruir con [build.tcl](fpga/scripts/build.tcl) o usar el bitstream suministrado. Seleccionar la variante de mando digital para el driver de la electroválvula o la de PWM para el servo.
 2. **Vitis.** Crear la plataforma `standalone` para `ps7_cortexa9_0` con el XSA de esa variante y compilar las [fuentes C](fpga/vitis/src). Programar la PL, inicializar el PS desde la plataforma y ejecutar el ELF por JTAG. Revisar la UART a 115200 baudios. [Guía de construcción y ejecución](docs/PUESTA_EN_MARCHA.md)
 
 El firmware de la ESP32 y el monitor completo están en el primer commit. Para reproducir la telemetría y los avisos, seguir la guía de esa versión. [Fuentes de la integración completa](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/tree/f3a29da1095f7c12396c51d733e52848a71bbb58) · [Guía de ESP32 y web](https://github.com/JulianDSPM-a/ProyectoFinal_JulianDavidSaavedraPacheco_JuanSebastianCortesGutierrez_CarlosEduardoMatheusQuintero/blob/f3a29da1095f7c12396c51d733e52848a71bbb58/docs/PUESTA_EN_MARCHA.md#4-publicar-la-aplicación-en-vercel)
 
 | Ruta | Contenido |
 | --- | --- |
+| [fpga/vivado](fpga/vivado) | Proyecto `gasguard.xpr`, diseño de bloques del servo y su archivo Verilog de nivel superior. |
 | [fpga/src](fpga/src), [fpga/constraints](fpga/constraints) y [fpga/scripts](fpga/scripts) | Block Design, Verilog, restricciones y scripts de construcción. |
 | [fpga/vitis/src](fpga/vitis/src) | Fuentes y cabeceras para la aplicación ARM. Vitis genera la configuración de compilación y enlace desde su plantilla. |
-| [entrega](entrega) | [Bitstream](entrega/detector_notificaciones.bit) y [XSA de mando digital](entrega/detector_notificaciones.xsa), [bitstream](entrega/servo/detector_servo.bit) y [XSA del servo](entrega/servo/detector_servo.xsa), [ELF común](entrega/detector_hibrido.elf), [sumas SHA-256](entrega/SHA256.json) y presentación. |
-| [evidencias](evidencias) | Diagrama de Vivado, extracto UART, resultados de pruebas y espacio para el video y la foto. |
+| [entrega](entrega) | [Bitstream](entrega/gasguard_digital.bit) y [XSA de mando digital](entrega/gasguard_digital.xsa), [bitstream](entrega/servo/gasguard.bit) y [XSA del servo](entrega/servo/gasguard.xsa), [ELF común](entrega/gasguard.elf), [sumas SHA-256](entrega/SHA256.json) y presentación. |
+| [evidencias](evidencias) | Diagrama de Vivado, video del proyecto y enlaces a los registros de pruebas. |
 
 ## 6. Conclusiones
 
 - El Cortex-A9 ejecutó la lógica del detector sobre la Zybo y utilizó la PL para leer entradas, medir el tiempo y aplicar las órdenes de salida. La sesión de banco registró la habilitación y el corte con movimiento del servo.
 - El temporizador permitió verificar los plazos de la FSM con una base de tiempo común. El PIR introduce una espera condicionada y el rearme físico conserva el cierre hasta que se cumplan las condiciones programadas.
-- La separación del control local y la comunicación permitió comprobar el actuador con la ESP32 pausada y validar de forma independiente el intercambio I²C y la distribución de eventos. La evidencia de recepción en el teléfono permitirá completar la comprobación de extremo a extremo.
+- La separación del control local y la comunicación permitió comprobar el actuador con la ESP32 pausada y validar de forma independiente el intercambio I²C y la distribución de eventos. La recepción en el teléfono se verifica con una prueba de extremo a extremo.
 
 ## Referencias
 

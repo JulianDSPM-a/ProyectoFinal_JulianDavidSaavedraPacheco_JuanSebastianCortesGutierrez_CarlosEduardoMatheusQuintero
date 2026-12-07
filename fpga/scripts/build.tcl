@@ -2,29 +2,24 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 set servo [expr {[lsearch -exact $argv --servo] >= 0}]
 set out [file join $root [expr {$servo ? "build_servo" : "build"}]]
-set nombre [expr {$servo ? "detector_servo" : "detector_notificaciones"}]
+set nombre [expr {$servo ? "gasguard" : "gasguard_digital"}]
 create_project -force $nombre $out -part xc7z010clg400-1
 set_property target_language Verilog [current_project]
 add_files [list [file join $root src temporizador_ms.v]]
 if {$servo} {
     add_files [list [file join $root src servo_valvula.v]]
+    set design [file join $root vivado Sistema_gas.bd]
+} else {
+    set design [file join $root src Sistema_gas.bd]
 }
-import_files [list [file join $root src Sistema_gas.bd]]
+import_files [list $design]
 open_bd_design [get_files Sistema_gas.bd]
-set ps [get_bd_cells processing_system7_0]
-# I2C0 (OLED on MIO) is preserved. I2C1 uses the Zynq hardware controller via EMIO.
-set_property -dict [list CONFIG.PCW_I2C1_PERIPHERAL_ENABLE {1} CONFIG.PCW_I2C1_I2C1_IO {EMIO}] $ps
-make_bd_intf_pins_external [get_bd_intf_pins processing_system7_0/IIC_1]
-set_property name esp32_iic [get_bd_intf_ports IIC_1_0]
-if {$servo} {
-    # JE1 conserva el buzzer. JE4 recibe PWM a partir del bit de apertura del AXI GPIO.
-    delete_bd_objs [get_bd_intf_ports salidas_buzzer_valvula]
-    set driver [create_bd_cell -type module -reference servo_valvula servo_valvula_0]
-    set salida [create_bd_port -dir O -from 1 -to 0 salidas_buzzer_valvula_tri_o]
-    connect_bd_net [get_bd_pins axi_gpio_gas/gpio2_io_o] [get_bd_pins $driver/mandos]
-    connect_bd_net [get_bd_pins $driver/salidas] $salida
-    connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins $driver/clk]
-    connect_bd_net [get_bd_pins rst_ps7_0_50M/peripheral_aresetn] [get_bd_pins $driver/resetn]
+if {!$servo} {
+    set ps [get_bd_cells processing_system7_0]
+    # I2C0 conserva la OLED. I2C1 se expone hacia la ESP32 por EMIO.
+    set_property -dict [list CONFIG.PCW_I2C1_PERIPHERAL_ENABLE {1} CONFIG.PCW_I2C1_I2C1_IO {EMIO}] $ps
+    make_bd_intf_pins_external [get_bd_intf_pins processing_system7_0/IIC_1]
+    set_property name esp32_iic [get_bd_intf_ports IIC_1_0]
 }
 validate_bd_design
 save_bd_design

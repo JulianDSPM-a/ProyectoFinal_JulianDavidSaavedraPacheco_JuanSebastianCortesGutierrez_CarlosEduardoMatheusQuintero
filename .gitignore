@@ -11,6 +11,10 @@
 /web/dist/
 /fpga/build/
 /fpga/build_servo/
+/fpga/vivado/gasguard.*/
+/fpga/vivado/ip/
+/fpga/vivado/ipshared/
+/fpga/vivado/*.bda
 __pycache__/
 /tmp/
 /_ide/
@@ -40,3 +44,5 @@ dfx_runtime.txt
 /docs/originales_verificados.json
 /fpga/scripts/simulate.tcl
 /evidencias/vivado/*/*.rpt
+/evidencias/banco/uart-zybo-servo.txt
+/evidencias/pruebas-software.txt
