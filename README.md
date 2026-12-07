@@ -13,11 +13,7 @@ Proyecto final de Electrónica Digital II · Universidad Nacional de Colombia, s
 - [Video de funcionamiento de GasGuard (MP4, 14 min 23 s)](evidencias/video/gasguard-demostracion.mp4)
 - [Guía de evaluación del proyecto final](https://github.com/jovelasquezs/2026-2_Lab_Electronica_Digital_2_G3yG4/tree/main/labs/proyecto_final)
 
-**Para ejecutar en la Zybo Z7-10**, abre [gasguard.xpr](fpga/vivado/gasguard.xpr) en Vivado 2025.2 y sigue la [guía de Vivado y Vitis](docs/PUESTA_EN_MARCHA.md). Puedes cargar los archivos de `entrega/` directamente o reconstruirlos desde `fpga/`. El control local en la Zybo funciona con la ESP32 desconectada.
 
-Un integrante realiza la entrega del grupo en el espacio del curso con el enlace al repositorio, la presentación, el video y los tres nombres completos.
-=======
->>>>>>> 14f424476df21721015387c9fb5a68f50d4eeda2
 ## 1. Descripción y objetivos
 
 Una fuga sin supervisión puede continuar mientras se acumula gas. GasGuard implementa una maqueta con la **Zybo Z7-10** que detecta una condición de alarma con un MQ-2, utiliza el movimiento reciente medido por un PIR para decidir cuándo cerrar y acciona una alarma sonora. Una OLED indica el estado en el montaje. La ESP32 envía telemetría y eventos al monitor web, desde el cual se distribuyen avisos Web Push.
